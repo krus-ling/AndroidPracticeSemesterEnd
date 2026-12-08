@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,13 +65,53 @@ fun EventsScreen(
             }
         }
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(events, key = { it.id }) { event ->
-                EventListItem(
-                    event = event,
-                    onNotificationClick = { clickedEvent ->
-                        viewModel.onScheduleDemoNotification(clickedEvent)
-                    },
-                )
+            when (viewState) {
+                EventsViewState.Loading -> item {
+                    Box(
+                        modifier = Modifier.fillParentMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+
+                EventsViewState.Loaded -> {
+                    if (events.isEmpty()) {
+                        item {
+                            Box(
+                                modifier = Modifier.fillParentMaxSize(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(text = stringResource(R.string.events_empty))
+                            }
+                        }
+                    }
+                }
+
+                EventsViewState.ConnectionError, EventsViewState.LoadError -> item {
+                    val message = if (viewState == EventsViewState.ConnectionError) {
+                        R.string.events_connection_error
+                    } else {
+                        R.string.events_load_error
+                    }
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(text = stringResource(message), textAlign = TextAlign.Center)
+                        Button(onClick = { viewModel.refresh(canAccessEvents) }) {
+                            Text(text = stringResource(R.string.events_retry))
+                        }
+                    }
+                }
+            }
+
+            if (viewState != EventsViewState.Loading) {
+                items(events, key = { it.id }) { event ->
+                    EventListItem(event = event, onNotificationClick = viewModel::onScheduleDemoNotification)
+                }
             }
         }
     }
