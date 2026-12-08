@@ -104,6 +104,7 @@ fun MainScreen(
                 entryProvider = entryProvider {
                     entry<EventsRoute> {
                         EventsScreen(
+                            onCreateNoteClick = { navigator.goTo(AddNoteRoute) },
                             canAccessEvents = canAccessEvents,
                             onRequestEventAccess = onRequestEventAccess,
                         )

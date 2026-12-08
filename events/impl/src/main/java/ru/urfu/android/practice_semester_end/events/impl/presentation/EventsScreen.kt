@@ -31,12 +31,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import ru.urfu.android.practice_semester_end.events.impl.R
+import ru.urfu.android.practice_semester_end.events.impl.domain.model.Event
 import ru.urfu.android.practice_semester_end.events.impl.presentation.model.EventsViewState
+
 
 @Composable
 fun EventsScreen(
     canAccessEvents: Boolean,
     onRequestEventAccess: () -> Unit,
+    onCreateNoteClick: (Event) -> Unit = {},
     viewModel: EventsViewModel = koinViewModel(),
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
@@ -110,7 +113,11 @@ fun EventsScreen(
 
             if (viewState != EventsViewState.Loading) {
                 items(events, key = { it.id }) { event ->
-                    EventListItem(event = event, onNotificationClick = viewModel::onScheduleDemoNotification)
+                    EventListItem(
+                        event = event,
+                        onNotificationClick = viewModel::onScheduleDemoNotification,
+                        onCreateNoteClick = onCreateNoteClick,
+                    )
                 }
             }
         }
