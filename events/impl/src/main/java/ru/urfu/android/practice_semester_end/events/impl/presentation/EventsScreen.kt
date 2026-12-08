@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +27,8 @@ import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun EventsScreen(
+    canAccessEvents: Boolean,
+    onRequestEventAccess: () -> Unit,
     viewModel: EventsViewModel = koinViewModel(),
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
@@ -41,8 +44,17 @@ fun EventsScreen(
         }
     }
 
+    LaunchedEffect(canAccessEvents) {
+        viewModel.refresh(canAccessEvents)
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenTitle(title = "События")
+        if (!canAccessEvents) {
+            Button(onClick = onRequestEventAccess, modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text("Разрешить доступ к локальной сети")
+            }
+        }
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(events, key = { it.id }) { event ->
                 EventListItem(
