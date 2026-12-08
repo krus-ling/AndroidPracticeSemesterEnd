@@ -35,5 +35,6 @@ fun NoteListItem(
             null
         },
         headlineContent = { Text(note.text) },
+        supportingContent = note.event?.let { event -> { Text(event.title) } },
     )
 }

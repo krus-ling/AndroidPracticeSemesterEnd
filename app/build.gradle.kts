@@ -37,6 +37,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":events:api"))
     implementation(project(":events:impl"))
     implementation(project(":notes:impl"))
 

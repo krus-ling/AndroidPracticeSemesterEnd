@@ -29,39 +29,40 @@ class EventsViewModel(
 
     private var loadJob: Job? = null
     private val notifier = SimpleEventNotifier(appContext)
-
-    init {
-        refresh()
-    }
+    private val demoEvents = listOf(
+        Event(
+            id = 1L,
+            title = "Демо-событие",
+            details = "Проверка локального уведомления",
+            time = "2026-12-09T19:00:00",
+        ),
+    )
 
     @MainThread
-    fun refresh() {
+    fun refresh(canAccessEvents: Boolean) {
+        if (!canAccessEvents) {
+            loadJob?.cancel()
+            _events.value = demoEvents
+            _viewState.value = EventsViewState.Loaded
+            return
+        }
         if (loadJob?.isActive == true) return
 
         loadJob = viewModelScope.launch {
             _viewState.value = EventsViewState.Loading
-            runCatching { getEvents() }
-                .onSuccess {
-                    _events.value = it
-                    _viewState.value = EventsViewState.Loaded
+            try {
+                _events.value = getEvents()
+                _viewState.value = EventsViewState.Loaded
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _events.value = demoEvents
+                _viewState.value = if (e is IOException) {
+                    EventsViewState.ConnectionError
+                } else {
+                    EventsViewState.LoadError
                 }
-                .onFailure { failure ->
-                    if (failure is CancellationException || failure !is Exception) throw failure
-
-                    _events.value = listOf(
-                        Event(
-                            id = 1L,
-                            title = "Демо-событие",
-                            details = "Проверка локального уведомления",
-                            time = "2026-12-09T19:00:00",
-                        )
-                    )
-                    _viewState.value = if (failure is IOException) {
-                        EventsViewState.ConnectionError
-                    } else {
-                        EventsViewState.LoadError
-                    }
-                }
+            }
         }
     }
 

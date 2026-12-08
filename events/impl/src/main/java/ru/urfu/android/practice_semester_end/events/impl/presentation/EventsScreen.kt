@@ -35,6 +35,8 @@ import ru.urfu.android.practice_semester_end.events.impl.presentation.model.Even
 
 @Composable
 fun EventsScreen(
+    canAccessEvents: Boolean,
+    onRequestEventAccess: () -> Unit,
     viewModel: EventsViewModel = koinViewModel(),
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
@@ -51,8 +53,17 @@ fun EventsScreen(
         }
     }
 
+    LaunchedEffect(canAccessEvents) {
+        viewModel.refresh(canAccessEvents)
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenTitle(title = stringResource(R.string.events_title))
+        if (!canAccessEvents) {
+            Button(onClick = onRequestEventAccess, modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text("Разрешить доступ к локальной сети")
+            }
+        }
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             when (viewState) {
                 EventsViewState.Loading -> item {
@@ -85,14 +96,12 @@ fun EventsScreen(
                     }
 
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
+                        modifier = Modifier.fillMaxWidth().padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(text = stringResource(message), textAlign = TextAlign.Center)
-                        Button(onClick = viewModel::refresh) {
+                        Button(onClick = { viewModel.refresh(canAccessEvents) }) {
                             Text(text = stringResource(R.string.events_retry))
                         }
                     }
@@ -101,12 +110,7 @@ fun EventsScreen(
 
             if (viewState != EventsViewState.Loading) {
                 items(events, key = { it.id }) { event ->
-                    EventListItem(
-                        event = event,
-                        onNotificationClick = { clickedEvent ->
-                            viewModel.onScheduleDemoNotification(clickedEvent)
-                        },
-                    )
+                    EventListItem(event = event, onNotificationClick = viewModel::onScheduleDemoNotification)
                 }
             }
         }
