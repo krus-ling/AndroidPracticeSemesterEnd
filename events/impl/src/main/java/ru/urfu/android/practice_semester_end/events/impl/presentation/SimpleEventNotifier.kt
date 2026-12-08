@@ -22,7 +22,7 @@ class SimpleEventNotifier(
             manager.createNotificationChannel(channel)
         }
 
-        val timeText = event.time?.takeIf { it.isNotBlank() }
+        val timeText = formatEventTime(event.time)
         val contentText = if (timeText != null) {
             "$timeText — ${event.details}"
         } else {
