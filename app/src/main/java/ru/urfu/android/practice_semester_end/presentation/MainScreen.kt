@@ -1,5 +1,11 @@
 package ru.urfu.android.practice_semester_end.presentation
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,9 +19,15 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -40,6 +52,16 @@ fun MainScreen(
     navigator: Navigator = koinInject(),
 ) {
     val dialogSceneStrategy = remember { DialogSceneStrategy<Route>() }
+    val context = LocalContext.current
+    var canAccessEvents by remember(context) { mutableStateOf(context.hasLocalNetworkAccess()) }
+    val requestLocalNetworkAccess = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted -> canAccessEvents = granted }
+    val onRequestEventAccess = { requestLocalNetworkAccess.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        canAccessEvents = context.hasLocalNetworkAccess()
+    }
 
     Scaffold(
         bottomBar = {
@@ -81,7 +103,10 @@ fun MainScreen(
                 ),
                 entryProvider = entryProvider {
                     entry<EventsRoute> {
-                        EventsScreen()
+                        EventsScreen(
+                            canAccessEvents = canAccessEvents,
+                            onRequestEventAccess = onRequestEventAccess,
+                        )
                     }
                     entry<NotesRoute> {
                         NotesScreen()
@@ -92,10 +117,17 @@ fun MainScreen(
                     entry<AddNoteRoute>(
                         metadata = DialogSceneStrategy.dialog(),
                     ) {
-                        AddNoteDialog()
+                        AddNoteDialog(
+                            canAccessEvents = canAccessEvents,
+                            onRequestEventAccess = onRequestEventAccess,
+                        )
                     }
                 },
             )
         }
     }
 }
+
+private fun Context.hasLocalNetworkAccess(): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
+        checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
