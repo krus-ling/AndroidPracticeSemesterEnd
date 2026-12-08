@@ -7,4 +7,5 @@ fun EventDto.toEvent(): Event = Event(
     id = id,
     title = title,
     details = details,
+    time = time,
 )
