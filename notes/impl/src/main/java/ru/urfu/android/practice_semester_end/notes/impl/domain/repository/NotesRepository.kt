@@ -8,3 +8,9 @@ interface NotesRepository {
     fun getNotes(): Flow<List<Note>>
     suspend fun addNote(text: String, imagePath: String?, event: EventSummary? = null)
 }
+
+interface NotesRepository {
+    fun getNotes(): Flow<List<Note>>
+    suspend fun addNote(text: String, imagePath: String?, event: EventSummary? = null)
+    suspend fun clearNotes()
+}

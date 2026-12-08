@@ -91,14 +91,13 @@ class AddNoteViewModel(
     private fun copyImageToInternalStorage(context: Context, uri: Uri): String? {
         return try {
             val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-            val file = File(context.filesDir, "note_image_${System.currentTimeMillis()}.jpg")
-
             inputStream.use { input ->
+                val file = File.createTempFile("note_image_", ".jpg", context.filesDir)
                 file.outputStream().use { output ->
                     input.copyTo(output)
                 }
+                file.absolutePath
             }
-            file.absolutePath
         } catch (e: Exception) {
             e.printStackTrace()
             null
