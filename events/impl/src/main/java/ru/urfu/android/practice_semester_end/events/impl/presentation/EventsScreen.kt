@@ -18,9 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import ru.urfu.android.practice_semester_end.events.impl.domain.model.Event
 
 @Composable
 fun EventsScreen(
+    onCreateNoteClick: (Event) -> Unit = {},
     viewModel: EventsViewModel = koinViewModel(),
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
@@ -29,7 +31,10 @@ fun EventsScreen(
         ScreenTitle(title = "События")
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(events, key = { it.id }) { event ->
-                EventListItem(event = event)
+                EventListItem(
+                    event = event,
+                    onCreateNoteClick = onCreateNoteClick,
+                )
             }
         }
     }

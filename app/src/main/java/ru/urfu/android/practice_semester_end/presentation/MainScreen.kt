@@ -67,7 +67,9 @@ fun MainScreen(navigator: Navigator = koinInject()) {
                 ),
                 entryProvider = entryProvider {
                     entry<EventsRoute> {
-                        EventsScreen()
+                        EventsScreen(
+                            onCreateNoteClick = { navigator.goTo(AddNoteRoute) },
+                        )
                     }
                     entry<NotesRoute> {
                         NotesScreen()
