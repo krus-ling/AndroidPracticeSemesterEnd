@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Practice Semester End</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_dark_theme">Тёмная тема</string>
+    <string name="settings_clear_notes">Удалить все заметки</string>
+    <string name="settings_clear_confirm_title">Удалить все заметки?</string>
+    <string name="settings_clear_confirm_message">Все заметки и прикреплённые к ним фотографии будут удалены без возможности восстановления.</string>
+    <string name="settings_clear_confirm">Удалить</string>
+    <string name="settings_clear_cancel">Отмена</string>
+    <string name="settings_clearing_notes">Удаление заметок…</string>
+    <string name="settings_notes_cleared">Все заметки удалены.</string>
+    <string name="settings_clear_failed">Не удалось завершить очистку. Попробуйте ещё раз.</string>
 </resources>
