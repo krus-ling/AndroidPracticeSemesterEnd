@@ -1,5 +1,9 @@
 package ru.urfu.android.practice_semester_end.events.impl.presentation
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -25,11 +30,27 @@ fun EventsScreen(
 ) {
     val events by viewModel.events.collectAsStateWithLifecycle()
 
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = {},
+    )
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenTitle(title = "События")
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(events, key = { it.id }) { event ->
-                EventListItem(event = event)
+                EventListItem(
+                    event = event,
+                    onNotificationClick = { clickedEvent ->
+                        viewModel.onScheduleDemoNotification(clickedEvent)
+                    },
+                )
             }
         }
     }

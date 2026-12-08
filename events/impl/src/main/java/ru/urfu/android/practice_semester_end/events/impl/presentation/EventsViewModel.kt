@@ -1,7 +1,9 @@
 package ru.urfu.android.practice_semester_end.events.impl.presentation
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,10 +13,13 @@ import ru.urfu.android.practice_semester_end.events.impl.domain.usecase.GetEvent
 
 class EventsViewModel(
     private val getEvents: GetEventsUseCase,
+    private val appContext: Context,
 ) : ViewModel() {
 
     private val _events = MutableStateFlow<List<Event>>(emptyList())
     val events: StateFlow<List<Event>> = _events.asStateFlow()
+
+    private val notifier = SimpleEventNotifier(appContext)
 
     init {
         refresh()
@@ -24,6 +29,22 @@ class EventsViewModel(
         viewModelScope.launch {
             runCatching { getEvents() }
                 .onSuccess { _events.value = it }
+                .onFailure {
+                    _events.value = listOf(
+                        Event(
+                            id = 1L,
+                            title = "Демо-событие",
+                            details = "Проверка локального уведомления",
+                            time = "2026-12-09T19:00:00",
+                        )
+                    )
+                }
+        }
+    }
+    fun onScheduleDemoNotification(event: Event) {
+        viewModelScope.launch {
+            delay(5_000L)
+            notifier.showNotification(event)
         }
     }
 }
