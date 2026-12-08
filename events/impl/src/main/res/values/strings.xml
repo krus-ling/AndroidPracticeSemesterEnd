@@ -1,0 +1,7 @@
+<resources>
+    <string name="events_title">События</string>
+    <string name="events_empty">События отсутствуют</string>
+    <string name="events_connection_error">Невозможно подключиться к серверу. Проверьте подключение.</string>
+    <string name="events_load_error">Невозможно загрузить события.</string>
+    <string name="events_retry">Повторить</string>
+</resources>
