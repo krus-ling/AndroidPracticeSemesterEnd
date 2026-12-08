@@ -26,6 +26,7 @@ android {
 dependencies {
     implementation(project(":notes:api"))
     implementation(project(":core"))
+    implementation("io.coil-kt:coil-compose:2.7.0")
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)

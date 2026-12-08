@@ -15,7 +15,9 @@ class NotesRepositoryImpl(
     override fun getNotes(): Flow<List<Note>> =
         dao.getAll().map { notes -> notes.map { it.toNote() } }
 
-    override suspend fun addNote(text: String) {
-        dao.insert(NoteEntity(text = text))
+    fun NoteEntity.toNote(): Note = Note(id = id, text = text, imagePath = imagePath)
+
+    override suspend fun addNote(text: String, imagePath: String?) {
+        dao.insert(NoteEntity(text = text, imagePath = imagePath))
     }
 }

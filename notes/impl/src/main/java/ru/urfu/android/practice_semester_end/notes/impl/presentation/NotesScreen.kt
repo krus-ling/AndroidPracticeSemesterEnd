@@ -1,5 +1,7 @@
 package ru.urfu.android.practice_semester_end.notes.impl.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,14 +21,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import org.koin.androidx.compose.koinViewModel
 import ru.urfu.android.practice_semester_end.notes.impl.domain.model.Note
 import ru.urfu.android.practice_semester_end.notes.impl.presentation.model.NotesListViewState
+import java.io.File
 
 @Composable
 fun NotesScreen(
@@ -45,6 +56,9 @@ fun NotesScreen(
     state: NotesListViewState,
     onAddClick: () -> Unit,
 ) {
+
+    var selectedImagePath by remember { mutableStateOf<String?>(null) }
+
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenTitle(title = "Заметки")
         Box(modifier = Modifier.fillMaxSize()) {
@@ -57,7 +71,10 @@ fun NotesScreen(
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(state.notes, key = { it.id }) { note ->
-                        NoteListItem(note = note)
+                        NoteListItem(
+                            note = note,
+                            onImageClick = { path -> selectedImagePath = path }
+                        )
                     }
                 }
             }
@@ -69,6 +86,37 @@ fun NotesScreen(
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Добавить заметку")
             }
+        }
+    }
+
+
+    selectedImagePath?.let { path ->
+        FullScreenImageDialog(
+            imagePath = path,
+            onDismiss = { selectedImagePath = null }
+        )
+    }
+}
+
+@Composable
+private fun FullScreenImageDialog(imagePath: String, onDismiss: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .clickable { onDismiss() },
+            contentAlignment = Alignment.Center
+        ) {
+            AsyncImage(
+                model = File(imagePath),
+                contentDescription = "Полноэкранное фото",
+                modifier = Modifier.fillMaxWidth(),
+                contentScale = ContentScale.Fit
+            )
         }
     }
 }
@@ -90,7 +138,7 @@ private fun ScreenTitle(title: String) {
 private fun NotesScreenPreview() {
     MaterialTheme {
         NotesScreen(
-            state = NotesListViewState(listOf(Note(1, "Пример заметки"))),
+            state = NotesListViewState(listOf(Note(1, "Пример заметки", null))),
             onAddClick = {},
         )
     }
